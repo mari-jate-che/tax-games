@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Налоговый квест 2026</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --deep-green: #1a4d3e;
+            --dark-green: #0d2b23;
+            --cream: #f5f1e8;
+            --cream-dark: #e8e2d5;
+            --gold: #c9a227;
+            --red-flag: #e74c3c;
+            --orange-risk: #e67e22;
+            --green-safe: #27ae60;
+            --blue-innocent: #4a69bd;
+            --blue-light: #eff3f9;
+            --text-dark: #2c3e50;
+            --purple-creative: #9b59b6;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Source Sans 3', sans-serif; background: var(--cream); color: var(--text-dark); min-height: 100vh; line-height: 1.5; }
+        .container { max-width: 720px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; min-height: 100vh; }
+
+        /* --- Animations --- */
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            20% { transform: translateX(-8px) rotate(-3deg); }
+            40% { transform: translateX(8px) rotate(3deg); }
+            60% { transform: translateX(-5px) rotate(-1deg); }
+            80% { transform: translateX(5px) rotate(1deg); }
+            100% { transform: translateX(0); }
+        }
+        @keyframes pulse-money {
+            0% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.05); filter: brightness(1.2); }
+            100% { transform: scale(1); }
+        }
+        @keyframes surprise {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); background: #fffde7; }
+            100% { transform: scale(1); }
+        }
+
+        .shake-hard { animation: shake 0.5s ease-in-out; }
+        .pulse-cash { animation: pulse-money 0.4s ease-out; }
+        .surprise-box { animation: surprise 0.6s ease-out; }
+        
+        /* --- UI Components --- */
+        .header { text-align: center; padding: 20px 0; border-bottom: 3px solid var(--text-dark); margin-bottom: 30px; }
+        .logo { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--deep-green); font-weight: 700; letter-spacing: -0.02em; }
+        
+        .screen { display: none; animation: fadeIn 0.4s ease; flex: 1; }
+        .screen.active { display: flex; flex-direction: column; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Intro */
+        .intro-title { font-family: 'Playfair Display', serif; font-size: 2.5rem; color: var(--text-dark); text-align: center; margin-bottom: 5px; line-height: 1.1; }
+        .intro-subtitle { text-align: center; color: var(--red-flag); font-size: 1.1rem; font-weight: 700; text-transform: uppercase; margin-bottom: 40px; letter-spacing: 0.1em; }
+
+        .profiles { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .profile-card { 
+            background: white; border: 3px solid var(--text-dark); border-radius: 16px; padding: 25px 20px; 
+            cursor: pointer; transition: all 0.2s; text-align: center; position: relative; 
+            box-shadow: 6px 6px 0px rgba(0,0,0,0.1);
+        }
+        .profile-card:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0px var(--gold); border-color: var(--deep-green); }
+        .comic-icon { width: 80px; height: 80px; margin: 0 auto 15px; }
+        .profile-name { font-family: 'Playfair Display', serif; font-size: 1.3rem; margin-bottom: 10px; color: var(--deep-green); }
+        .profile-desc { font-size: 0.9rem; color: #555; }
+
+        /* Game UI */
+        .game-header { background: var(--text-dark); color: white; border-radius: 12px 12px 0 0; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .game-year { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--gold); }
+        
+        .bars { display: flex; flex-direction: column; gap: 12px; }
+        .bar-row { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; font-weight: 600; }
+        .bar-label { width: 70px; text-align: right; opacity: 0.8; }
+        .track { flex: 1; height: 16px; background: rgba(255,255,255,0.2); border-radius: 8px; overflow: hidden; border: 1px solid rgba(0,0,0,0.3); position: relative;}
+        .fill { height: 100%; transition: width 0.5s cubic-bezier(0.25, 1, 0.5, 1), background 0.3s; position: relative; }
+        .bar-val { width: 70px; text-align: left; font-family: monospace; font-size: 0.95rem; white-space: nowrap; }
+        
+        .f-money { background: #00b894; }
+        .f-team { background: #0984e3; }
+        .f-risk { background: var(--green-safe); transition: background 0.5s; }
+
+        .game-content { background: white; border: 3px solid var(--text-dark); border-top: none; border-radius: 0 0 12px 12px; padding: 25px; flex: 1; display: flex; flex-direction: column; }
+
+        /* Accountant */
+        .char-block { display: flex; gap: 15px; margin-bottom: 25px; align-items: flex-start; }
+        .avatar { 
+            width: 60px; height: 60px; border-radius: 50%; border: 3px solid var(--text-dark); 
+            display: flex; align-items: center; justify-content: center; font-size: 2rem; flex-shrink: 0; background: #fff;
+        }
+        .bubble { 
+            background: #fff; border: 2px solid var(--text-dark); padding: 18px; border-radius: 0 16px 16px 16px; 
+            flex: 1; position: relative; box-shadow: 4px 4px 0 rgba(0,0,0,0.1);
+        }
+        .name { font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px; color: var(--text-dark); }
+        .acc-bubble { border-color: var(--deep-green); background: #f0f7f4; }
+        .acc-name { color: var(--deep-green); }
+
+        /* Intern */
+        .intern-card {
+            background: var(--blue-light); border: 2px solid var(--blue-innocent); border-radius: 12px;
+            padding: 12px; margin-bottom: 25px; display: flex; align-items: flex-start; gap: 15px;
+            cursor: pointer; transition: transform 0.2s; position: relative;
+        }
+        .intern-card:hover { transform: translateY(-2px); }
+        .intern-avatar {
+            width: 45px; height: 45px; background: white; border: 2px solid var(--blue-innocent);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0;
+        }
+        .intern-info { flex: 1; }
+        .intern-name { font-weight: 700; color: var(--blue-innocent); font-size: 0.9rem; margin-bottom: 2px; }
+        .intern-desc { font-size: 0.8rem; color: #57606f; line-height: 1.2; font-style: italic;}
+        .intern-arrow { color: var(--blue-innocent); font-weight: 700; font-size: 1.2rem; align-self: center;}
+        
+        .innocent-advice { 
+            display: none; margin-top: 10px; padding-top: 10px; 
+            border-top: 1px dashed rgba(74, 105, 189, 0.3); font-size: 0.9rem; color: var(--text-dark);
+        }
+        .innocent-advice.visible { display: block; animation: fadeIn 0.3s; }
+
+        /* Choices */
+        .choices { display: flex; flex-direction: column; gap: 12px; margin-top: auto; }
+        .choice-btn { 
+            background: white; border: 2px solid var(--cream-dark); padding: 18px 20px; border-radius: 10px; 
+            text-align: left; cursor: pointer; transition: all 0.2s; font-family: inherit; font-size: 1rem; 
+            color: var(--text-dark); font-weight: 600; box-shadow: 0 2px 0 rgba(0,0,0,0.05);
+        }
+        .choice-btn:hover { border-color: var(--deep-green); background: #f8fcfb; transform: translateX(5px); box-shadow: 2px 4px 0 rgba(0,0,0,0.1); }
+        .choice-btn.creative { border-color: var(--purple-creative); background: #faf5fc; }
+        .choice-btn.creative:hover { background: #f3e8f7; border-color: #7d3c98; }
+        .choice-hint { font-size: 0.75rem; color: #888; margin-top: 5px; font-weight: 400; }
+
+        /* Mini Event */
+        .event-card { background: #fffdf0; border: 3px solid var(--gold); border-radius: 12px; padding: 20px; box-shadow: 5px 5px 0 rgba(201, 162, 39, 0.2); height: 100%; display: flex; flex-direction: column; }
+        .event-title { font-weight: 700; color: var(--text-dark); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; font-size: 1.2rem; }
+
+        /* Twist Box */
+        .twist-box { background: #fff9e6; border: 2px dashed var(--gold); border-radius: 8px; padding: 12px; margin: 15px 0; text-align: center; }
+        .twist-label { font-size: 0.75rem; text-transform: uppercase; color: var(--gold); font-weight: 700; letter-spacing: 0.1em; margin-bottom: 5px; }
+
+        /* Results */
+        .impact-box { text-align: center; margin: 20px 0; padding: 15px; background: #fafafa; border-radius: 8px; border-left: 4px solid var(--deep-green); }
+        .impact-text { font-weight: 600; color: var(--text-dark); }
+        
+        .next-btn { background: var(--deep-green); color: white; border: none; padding: 15px 40px; border-radius: 30px; font-size: 1.1rem; font-weight: 600; cursor: pointer; display: block; margin: 20px auto 0; box-shadow: 0 4px 10px rgba(26, 77, 62, 0.3); transition: transform 0.2s; }
+        .next-btn:hover { transform: scale(1.05); background: var(--dark-green); }
+
+        /* Final */
+        .final-title { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--deep-green); text-align: center; margin-bottom: 20px; }
+        .final-stats { border: 2px solid var(--cream-dark); border-radius: 12px; padding: 20px; background: white; margin-bottom: 20px; }
+        .stat-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed #ddd; }
+        .flag-box { background: #fff5f5; border: 2px solid var(--red-flag); border-radius: 12px; padding: 15px; margin-bottom: 20px; }
+        
+        .cta { text-align: center; margin-top: 30px; }
+        .tg-btn { background: #229ED9; color: white; text-decoration: none; padding: 14px 25px; border-radius: 8px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; font-size: 1.1rem; transition: background 0.2s; }
+        .tg-btn:hover { background: #1b8dbf; }
+
+        /* === MOBILE ADAPTATION === */
+        @media (max-width: 600px) {
+            /* Container */
+            .container { padding: 12px; }
+            
+            /* Header */
+            .header { padding: 15px 0; margin-bottom: 20px; }
+            .logo { font-size: 1.3rem; }
+            
+            /* Intro Screen */
+            .intro-title { font-size: 1.75rem; margin-bottom: 3px; }
+            .intro-subtitle { font-size: 0.95rem; margin-bottom: 25px; letter-spacing: 0.05em; }
+            .profiles { grid-template-columns: 1fr; gap: 15px; }
+            .profile-card { padding: 20px 15px; border-width: 2px; box-shadow: 4px 4px 0px rgba(0,0,0,0.1); }
+            .comic-icon { width: 60px; height: 60px; margin-bottom: 10px; }
+            .profile-name { font-size: 1.15rem; margin-bottom: 8px; }
+            .profile-desc { font-size: 0.85rem; line-height: 1.4; }
+            
+            /* Game Header - Progress Bars */
+            .game-header { padding: 15px 12px; border-radius: 10px 10px 0 0; }
+            .top-row { margin-bottom: 12px; }
+            .game-year { font-size: 1.2rem; }
+            .bars { gap: 10px; }
+            .bar-row { gap: 8px; font-size: 0.8rem; }
+            .bar-label { width: 45px; font-size: 0.7rem; }
+            .track { height: 14px; }
+            .bar-val { width: auto; min-width: 60px; font-size: 0.8rem; }
+            
+            /* Game Content */
+            .game-content { padding: 15px; border-width: 2px; }
+            
+            /* Character Block - Accountant */
+            .char-block { gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+            .avatar { width: 45px; height: 45px; font-size: 1.5rem; border-width: 2px; }
+            .bubble { padding: 12px; border-radius: 0 12px 12px 12px; box-shadow: 3px 3px 0 rgba(0,0,0,0.1); font-size: 0.9rem; }
+            .name { font-size: 0.7rem; margin-bottom: 4px; }
+            
+            /* Intern Card */
+            .intern-card { padding: 10px; gap: 10px; margin-bottom: 18px; }
+            .intern-avatar { width: 38px; height: 38px; font-size: 1.2rem; }
+            .intern-name { font-size: 0.8rem; }
+            .intern-desc { font-size: 0.75rem; }
+            .intern-arrow { font-size: 1rem; }
+            .innocent-advice { font-size: 0.85rem; padding-top: 8px; margin-top: 8px; }
+            
+            /* Choice Buttons */
+            .choices { gap: 10px; }
+            .choice-btn { 
+                padding: 14px 15px; 
+                font-size: 0.9rem; 
+                border-radius: 8px;
+                /* Better touch target */
+                min-height: 48px;
+            }
+            .choice-hint { font-size: 0.7rem; margin-top: 4px; }
+            
+            /* Mini Event Card */
+            .event-card { padding: 15px; border-width: 2px; box-shadow: 4px 4px 0 rgba(201, 162, 39, 0.2); }
+            .event-title { font-size: 1.05rem; gap: 6px; margin-bottom: 8px; }
+            
+            /* Twist Box */
+            .twist-box { padding: 10px; margin: 12px 0; }
+            .twist-label { font-size: 0.7rem; }
+            
+            /* Results */
+            .impact-box { padding: 12px; margin: 15px 0; }
+            .impact-text { font-size: 0.9rem; }
+            .next-btn { padding: 12px 30px; font-size: 1rem; margin-top: 15px; }
+            
+            /* Final Screen */
+            .final-title { font-size: 1.6rem; margin-bottom: 15px; }
+            .final-stats { padding: 15px; }
+            .stat-row { padding: 8px 0; font-size: 0.9rem; }
+            .flag-box { padding: 12px; font-size: 0.85rem; }
+            
+            /* CTA */
+            .cta { margin-top: 20px; }
+            .cta > p { font-size: 1rem !important; margin-bottom: 15px !important; }
+            .tg-btn { padding: 12px 20px; font-size: 1rem; }
+        }
+        
+        /* Extra small screens (iPhone SE, etc.) */
+        @media (max-width: 380px) {
+            .container { padding: 10px; }
+            .intro-title { font-size: 1.5rem; }
+            .intro-subtitle { font-size: 0.85rem; }
+            .profile-card { padding: 15px 12px; }
+            .profile-name { font-size: 1.05rem; }
+            .profile-desc { font-size: 0.8rem; }
+            
+            .game-header { padding: 12px 10px; }
+            .bar-label { width: 40px; font-size: 0.65rem; }
+            .bar-val { min-width: 55px; font-size: 0.75rem; }
+            
+            .avatar { width: 40px; height: 40px; font-size: 1.3rem; }
+            .bubble { padding: 10px; font-size: 0.85rem; }
+            
+            .choice-btn { padding: 12px; font-size: 0.85rem; }
+            .final-title { font-size: 1.4rem; }
+        }
+        
+        /* Touch device optimizations */
+        @media (hover: none) and (pointer: coarse) {
+            .profile-card:hover { transform: none; box-shadow: 6px 6px 0px rgba(0,0,0,0.1); }
+            .choice-btn:hover { transform: none; box-shadow: 0 2px 0 rgba(0,0,0,0.05); }
+            .intern-card:hover { transform: none; }
+            .next-btn:hover { transform: none; }
+            
+            /* Active states for touch */
+            .profile-card:active { transform: scale(0.98); }
+            .choice-btn:active { transform: scale(0.98); background: #f0f0f0; }
+            .intern-card:active { transform: scale(0.98); }
+            .next-btn:active { transform: scale(0.95); }
+            .tg-btn:active { transform: scale(0.95); }
+        }
+        
+        /* Landscape mode on mobile */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .container { padding: 10px 15px; }
+            .header { padding: 10px 0; margin-bottom: 15px; }
+            .intro-subtitle { margin-bottom: 20px; }
+            .profiles { grid-template-columns: 1fr 1fr; gap: 12px; }
+            .profile-card { padding: 15px; }
+            .comic-icon { width: 50px; height: 50px; }
+            .game-header { padding: 10px 12px; }
+            .bars { gap: 6px; }
+            .game-content { padding: 12px; }
+            .char-block { margin-bottom: 12px; }
+            .choices { gap: 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Intro Screen -->
+        <div class="screen active" id="intro">
+            <header class="header" style="border: none;">
+                <div class="logo">RUNETLEX</div>
+            </header>
+            
+            <h1 class="intro-title">Налоговый квест</h1>
+            <p class="intro-subtitle">Реалии 2026 года</p>
+
+            <div class="profiles">
+                <div class="profile-card" onclick="startGame('studio')">
+                    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB4PSIxNSIgeT0iMjUiIHdpZHRoPSI3MCIgaGVpZ2h0PSI0NSIgcng9IjMiIGZpbGw9IiM3NDk5ZTMiIHN0cm9rZT0iIzJjM2U1MCIgc3Ryb2tlLXdpZHRoPSIzIi8+PHJlY3QgeD0iMjAiIHk9IjMwIiB3aWR0aD0iNjAiIGhlaWdodD0iMzUiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzJjM2U1MCIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTI1IDQwaDQwbTAtNWgxMCIgc3Ryb2tlPSIjZTc0YzNjIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNSA3MGg3MHY1SDE1eiIgZmlsbD0iIzM0NDk1ZSIgc3Ryb2tlPSIjMmMzZTUwIiBzdHJva2Utd2lkdGg9IjMiLz48L3N2Zz4=" class="comic-icon" alt="Studio">
+                    <div class="profile-name">Студия</div>
+                    <div class="profile-desc">Оборот 40 млн. Мы маленькие, но гордые. Думаем, что в налоговой о нас забыли.</div>
+                </div>
+                <div class="profile-card" onclick="startGame('product')">
+                    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cGF0aCBkPSJNNTAgMTBDMzAgNDAgMjAgNjAgMjAgNjBoMTB2MTBoNDBWNjBoMTBzLTEwLTIwLTMwLTUweiIgZmlsbD0iI2U3NGMzYyIgc3Ryb2tlPSIjMmMzZTUwIiBzdHJva2Utd2lkdGg9IjMiLz48Y2lyY2xlIGN4PSI1MCIgY3k9IjQ1IiByPSIxMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjMmMzZTUwIiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNMzAgODB2MTBtMTAgMTBsMTAtMTBtMTAtMTB2MTAiIHN0cm9rZT0iI2YzOWMwMiIgc3Ryb2tlLXdpZHRoPSIzIi8+PC9zdmc+" class="comic-icon" alt="Startup">
+                    <div class="profile-name">IT-Продукт</div>
+                    <div class="profile-desc">Оборот 80 млн. Инвесторы ждут «единорога», а налоговая ждет поступлений.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div class="screen" id="game">
+            <div class="game-header">
+                <div class="top-row">
+                    <div class="game-year" id="gameYear">ГОД 2026</div>
+                </div>
+                
+                <div class="bars">
+                    <div class="bar-row">
+                        <div class="bar-label">Кэш</div>
+                        <div class="track"><div class="fill f-money" id="barMoney" style="width: 20%"></div></div>
+                        <div class="bar-val" id="valMoney">40 млн ₽</div>
+                    </div>
+                    <div class="bar-row">
+                        <div class="bar-label">Команда</div>
+                        <div class="track"><div class="fill f-team" id="barTeam" style="width: 10%"></div></div>
+                        <div class="bar-val" id="valTeam">5 чел</div>
+                    </div>
+                    <div class="bar-row" id="riskRow">
+                        <div class="bar-label">РИСК</div>
+                        <div class="track"><div class="fill f-risk" id="barRisk" style="width: 10%"></div></div>
+                        <div class="bar-val" id="valRisk">В норме</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="game-content" id="gameContent">
+                <!-- Content injected via JS -->
+            </div>
+        </div>
+
+        <!-- Final Screen -->
+        <div class="screen" id="final">
+            <div class="header">
+                <div class="logo">RUNETLEX</div>
+            </div>
+            <h1 class="final-title" id="finalTitle">Итоги 2026</h1>
+            <div class="final-stats" id="finalStats"></div>
+            <div class="flag-box" id="riskFlags" style="display: none;"></div>
+            
+            <div class="char-block">
+                <div class="avatar acc-avatar">👩‍💼</div>
+                <div class="bubble acc-bubble">
+                    <div class="name acc-name">Аполлинария Викентьевна</div>
+                    <div id="finalText"></div>
+                </div>
+            </div>
+            
+            <div class="cta">
+                <p style="margin-bottom: 20px; font-size: 1.1rem;">Ситуация сложнее, чем в игре?</p>
+                <a href="https://t.me/maridjate" target="_blank" class="tg-btn">
+                    💬 Спросить у нас
+                </a>
+                <br><br>
+                <button class="next-btn" onclick="restartGame()" style="background: transparent; border: 2px solid var(--deep-green); color: var(--deep-green); padding: 10px 20px;">Попробовать спасти бизнес</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* --- GAME LOGIC --- */
+        
+        function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+        function chance(prob) { return Math.random() < prob; }
+        
+        const CLIENTS = ["АО «ГазНефтьАлмаз»", "ООО «Крипто-Вектор»", "Банк «ВамКредит»", "Холдинг «Тяжелый Люкс»", "ПАО «РосТехИнвест»"];
+
+        /* РАЗНЫЕ РЕАКЦИИ АПОЛЛИНАРИИ — для разнообразия */
+        const APOLLINARIA_MOODS = {
+            sarcastic: [
+                "Сделано. Не спрашивайте.",
+                "Ну что, теперь я соучастник или ещё нет?",
+                "Записала в дневник: «День 147. Всё ещё на свободе».",
+                "Если что — вы меня не знаете, я вас не видела.",
+                "Мама мечтала, что я стану пианисткой. Мама, прости.",
+                "На собеседовании не предупредили, что будет весело.",
+                "Интересно, в налоговой есть программа защиты свидетелей?",
+                "Корвалол в аптечке проверила. На всякий случай."
+            ],
+            philosophical: [
+                "Знаете, в 2019 году я думала, что бухгалтерия — это про цифры. Какая наивность.",
+                "Говорят, деньги не пахнут. А вот риски — очень даже.",
+                "Каждое решение — это выбор между сном спокойным и сном крепким на деньгах.",
+                "В институте учили дебету-кредиту. А надо было — покерфейсу.",
+                "Бухгалтер — это психотерапевт, которому платят за таблички.",
+                "Раньше я читала детективы. Теперь пишу их в 1С.",
+                "Знакомая сказала: «Бухгалтерия — это скучно». Мне бы её проблемы.",
+                "Когда-нибудь напишу мемуары. Если срок давности истечёт."
+            ],
+            professional: [
+                "Оформила по всем правилам. Скучно, зато надёжно.",
+                "Документы подшиты, копии сделаны, совесть чиста.",
+                "Провела операцию штатно. Отчёт на столе.",
+                "Всё по методичке. Инспектор будет доволен. Ну, или хотя бы не зол.",
+                "Сделала как учили на курсах повышения квалификации. Деньги не зря потратили.",
+                "Чисто, прозрачно, аудитоустойчиво. Моя любимая комбинация.",
+                "Первичка в порядке. Можно спать спокойно. Ну, относительно.",
+                "Закрыла вопрос по регламенту. Красота — она в порядке."
+            ],
+            nervous: [
+                "Сделала... Руки немного дрожат, но это от кофе. Наверное.",
+                "Всё провела. Теперь буду неделю вздрагивать от звонков.",
+                "Готово. Пойду проверю, не стоит ли кто под дверью.",
+                "Оформила. Загранпаспорт, кстати, ещё действует?",
+                "Провела. Если позвонят из налоговой — меня нет, я в отпуске. С 2019 года.",
+                "Сделано. Пойду погуглю «экстрадиция между странами».",
+                "Закрыла. Почему-то хочется проветриться. Может, до границы.",
+                "Всё готово. Кстати, у нас в офисе есть запасной выход?"
+            ]
+        };
+
+        /* РЕПЛИКИ ИННОКЕНТИЯ — теперь он живой и занудный */
+        const INNOCENT_PERSONALITIES = {
+            pedantic: (text) => `📚 ${text}`,
+            joking: (base, joke) => `${base} <br><br><i style="color:#888">«${joke}»</i>`,
+            uncertain: (text) => `🤔 Хм... ${text} Хотя, признаюсь, тут судебная практика противоречивая — в деле № А40-123456/2024 решили иначе...`,
+            arguing: (text) => `⚡ Простите, но я обязан отметить! ${text} Впрочем, Аполлинария Викентьевна обычно знает лучше...`
+        };
+        
+        /* Дополнительные занудные фразы Иннокентия для разных ситуаций */
+        const INNOCENT_EXTRAS = [
+            "Я, конечно, только стажёр, но в методичке ФНС от 2023 года чётко написано...",
+            "Позвольте процитировать пункт 3.2.1 Письма Минфина...",
+            "На лекции по налоговому праву нам говорили...",
+            "В моём конспекте по НК РФ подчёркнуто красным...",
+            "Дедушка был аудитором и всегда предупреждал..."
+        ];
+
+        function generateScenarios(profile) {
+            const isStudio = profile === 'studio';
+            const client = rand(CLIENTS);
+            const list = [];
+
+            /* =========================================
+               СЦЕНАРИИ ДЛЯ СТУДИИ (STUDIO)
+               ========================================= */
+            if (isStudio) {
+                // 1. Проблема НДС (Studio) — с третьим креативным вариантом
+                list.push({
+                    id: 'vat_studio',
+                    year: '2026, Январь',
+                    msg: `Шеф, тут <b>${client}</b> требует контракт на <b>20 млн</b>, но только с НДС. Мы-то на упрощёнке. Если выставлю им НДС — весь налог уйдёт в казну без вычета. Но без контракта январь будет голодным.`,
+                    innocent: INNOCENT_PERSONALITIES.arguing(
+                        "По п.5 ст.173 НК РФ упрощенец может выставить счёт-фактуру с НДС. Весь выделенный НДС придётся перечислить в бюджет. Вычетов не будет — это прямо указано в п.2 ст.346.11 НК РФ."
+                    ),
+                    innocentMood: "arguing",
+                    choices: [
+                        {
+                            txt: "💚 Выставить с НДС — контракт важнее",
+                            hint: "Законно, но дорого",
+                            resolve: () => {
+                                // Иногда честный выбор приносит бонус!
+                                if (chance(0.3)) {
+                                    return {
+                                        dMoney: 12, dTeam: 0, dRisk: -1,
+                                        twist: "Клиент оценил нашу прозрачность и привёл партнёра!",
+                                        react: "Клиент сказал: «Наконец-то честные люди». Привёл двух знакомых. Иногда порядочность — лучший маркетинг."
+                                    };
+                                }
+                                return {
+                                    dMoney: 10, dTeam: 0, dRisk: 0,
+                                    react: "Выставила с НДС, перечислила в бюджет. 3,3 миллиона улетели государству. Зато ночью сплю, а не в холодном поту просыпаюсь."
+                                };
+                            }
+                        },
+                        {
+                            txt: "🟡 Отказаться, предложить скидку без НДС",
+                            hint: "Меньше денег, меньше проблем",
+                            resolve: () => ({
+                                dMoney: 8, dTeam: 0, dRisk: -1,
+                                react: "Час объясняла финдиректору клиента, почему им выгоднее без НДС. Он не понял, но скидку оценил. Подписали."
+                            })
+                        },
+                        {
+                            txt: "🔴 Найти «бумажный» НДС через посредника",
+                            hint: "Опасно, но прибыльно",
+                            resolve: () => {
+                                // Иногда схема проходит без последствий
+                                if (chance(0.25)) {
+                                    return {
+                                        dMoney: 18, dTeam: 0, dRisk: 2,
+                                        twist: "Повезло — контора оказалась «рабочей»",
+                                        react: "Нашла контакт в чате закупщиков. Документы красивые, оплата прошла. Пока тихо. Ключевое слово — пока."
+                                    };
+                                }
+                                return {
+                                    dMoney: 18, dTeam: 0, dRisk: 5,
+                                    flag: "Покупка «бумажного» НДС",
+                                    flagRef: "vat_paper",
+                                    react: "Контора из Телеграма сработала. Переписку удалила, историю браузера почистила. На всякий случай."
+                                };
+                            }
+                        },
+                        {
+                            txt: "💜 Предложить агентскую схему",
+                            hint: "Креативно: законная лазейка, но нужны переговоры",
+                            isCreative: true,
+                            resolve: () => {
+                                // Креативный вариант — рандомный исход
+                                if (chance(0.6)) {
+                                    return {
+                                        dMoney: 15, dTeam: 0, dRisk: 0,
+                                        twist: "Клиент согласился на агентскую схему!",
+                                        react: "Предложила работать как агент — мы проводим их платежи, они получают свой НДС от реальных поставщиков. Неделю рисовала схему на салфетках. Юристы согласовали!"
+                                    };
+                                } else {
+                                    return {
+                                        dMoney: -2, dTeam: 0, dRisk: 0,
+                                        twist: "Клиент не понял схему и ушёл",
+                                        react: "Три часа объясняла агентскую модель. Юристы клиента посмотрели как на инопланетянку и ушли к конкурентам. Обидно, но хоть совесть чиста."
+                                    };
+                                }
+                            }
+                        }
+                    ]
+                });
+
+                // 2. Проблема кадров (Studio)
+                list.push({
+                    id: 'staff_studio',
+                    year: '2026, Июнь',
+                    msg: "Нужны пять разработчиков. В штат — минус на зарплатных налогах. Можно оформить самозанятыми, но они будут сидеть в офисе с 9 до 18. Это палево, но экономия приличная.",
+                    innocent: INNOCENT_PERSONALITIES.joking(
+                        "Если самозанятые работают по графику, в офисе, с одним заказчиком — это подмена трудовых отношений (ст.19.1 ТК РФ). Штраф до 100 тысяч на должностное лицо плюс доначисления по ст.123 НК РФ.",
+                        "Хотя кто я такой, чтобы советовать — меня самого оформляют уже третий месяц..."
+                    ),
+                    innocentMood: "joking",
+                    choices: [
+                        {
+                            txt: "💚 Оформить по ТК РФ — закон есть закон",
+                            hint: "Дорого, но безопасно",
+                            resolve: () => ({
+                                dMoney: -10, dTeam: 5, dRisk: -1,
+                                react: "Оформила всех в штат. НДФЛ, взносы, отпускные, больничные — полный комплект. Дорого как крыло от самолёта, зато инспектору показать не стыдно."
+                            })
+                        },
+                        {
+                            txt: "🔴 Самозанятые — риск того стоит",
+                            hint: "Экономия сейчас, проблемы потом",
+                            resolve: () => {
+                                if (chance(0.2)) {
+                                    return {
+                                        dMoney: -2, dTeam: 5, dRisk: 2,
+                                        twist: "Инспектор был занят другими — нас не проверили",
+                                        react: "Оформила самозанятыми. Проинструктировала: «Вы — независимые, работаете из коворкинга». Повезло: налоговая занята крупняком."
+                                    };
+                                }
+                                return {
+                                    dMoney: -2, dTeam: 5, dRisk: 4,
+                                    flag: "Подмена трудовых отношений",
+                                    flagRef: "staff_fake",
+                                    react: "Оформила как самозанятых. Провела тренинг: «Если спросят — вы фрилансеры, в офис заходите на кофе». Репетировали два часа."
+                                };
+                            }
+                        },
+                        {
+                            txt: "💜 Гибрид: двое в штате, трое на проекты",
+                            hint: "Креативно: частичная легализация",
+                            isCreative: true,
+                            resolve: () => {
+                                if (chance(0.7)) {
+                                    return {
+                                        dMoney: -6, dTeam: 5, dRisk: 1,
+                                        react: "Тимлида и архитектора — в штат, остальных — на проектные договоры с разными задачами и сроками. Выглядит логично: ключевые в команде, остальные — на подхвате."
+                                    };
+                                } else {
+                                    return {
+                                        dMoney: -6, dTeam: 5, dRisk: 3,
+                                        flag: "Частичная подмена отношений",
+                                        react: "Схему заметил кадровик на аутсорсе: «А чего это у вас проектники каждый день на планёрках?» Пришлось корректировать документы."
+                                    };
+                                }
+                            }
+                        }
+                    ]
+                });
+
+                // 3. Аудит (Studio) — с отложенными последствиями
+                list.push({
+                    id: 'audit_studio',
+                    year: '2026, Декабрь',
+                    msg: () => {
+                        // Проверяем, были ли проблемы ранее
+                        const hasVatFlag = state.flags.some(f => f.ref === 'vat_paper');
+                        const hasStaffFlag = state.flags.some(f => f.ref === 'staff_fake');
+                        
+                        if (hasVatFlag) {
+                            return "Пришло требование из налоговой. И вот сюрприз: они интересуются нашим январским контрагентом по НДС. Тем самым из Телеграма. Просят счета-фактуры и «пояснения о деловой цели сделки».";
+                        } else if (hasStaffFlag) {
+                            return "Трудовая инспекция совместно с налоговой: проверка по жалобе. Кто-то из «самозанятых» обиделся на премию и написал куда следует. Просят штатное расписание, табели и договоры.";
+                        } else {
+                            return "Пришло требование из налоговой. Интересуются переводом на ИП «Пупкин В.В.» за «консалтинговые услуги». Просят акты и объяснение, почему Пупкин — муж вашей сестры.";
+                        }
+                    },
+                    innocent: () => {
+                        const hasVatFlag = state.flags.some(f => f.ref === 'vat_paper');
+                        if (hasVatFlag) {
+                            return INNOCENT_PERSONALITIES.uncertain(
+                                "Если контрагент был «технической» компанией, нам придётся доказывать реальность сделки по ст.54.1 НК РФ. Документы мы оформили, но переписка в мессенджере..."
+                            );
+                        }
+                        return INNOCENT_PERSONALITIES.pedantic(
+                            "📚 Сделки между взаимозависимыми лицами (ст.105.1 НК РФ) — это первое, на что смотрит инспектор. Нужны реальные доказательства работы: отчёты, переписка, результаты. И желательно — рыночные цены."
+                        );
+                    },
+                    innocentMood: "uncertain",
+                    choices: [
+                        {
+                            txt: "💚 Подать уточнёнку и доплатить",
+                            hint: "Дорого, но закрывает вопрос",
+                            resolve: () => {
+                                const penalty = state.flags.some(f => f.ref === 'vat_paper') ? -8 : -5;
+                                return {
+                                    dMoney: penalty, dTeam: 0, dRisk: -3,
+                                    react: penalty === -8 
+                                        ? "Пришлось признать ошибки и заплатить. Штраф 20% сверху — за январский НДС. Больно, дорого, но дело закрыто. Можно выдохнуть."
+                                        : "Пересчитала, нашла «техническую ошибку», доплатила с пенями. Инспектор понимающе кивнул. Кажется, он такое видит каждый день."
+                                };
+                            }
+                        },
+                        {
+                            txt: "🔴 Отписаться: «Всё законно, вот документы»",
+                            hint: "Бесплатно, но рискованно",
+                            resolve: () => {
+                                const hasVatFlag = state.flags.some(f => f.ref === 'vat_paper');
+                                if (hasVatFlag) {
+                                    // Если уже были проблемы — последствия жёстче
+                                    return {
+                                        dMoney: 0, dTeam: 0, dRisk: 5,
+                                        flag: "Конфликт с налоговой по НДС",
+                                        react: "Написала ответ на трёх страницах с цитатами из НК. Они запросили встречку у того контрагента. А контрагент... не отвечает. Телефон «не обслуживается». Ой."
+                                    };
+                                }
+                                if (chance(0.4)) {
+                                    return {
+                                        dMoney: 0, dTeam: 0, dRisk: 1,
+                                        twist: "Отстали! Документов хватило",
+                                        react: "Собрала пакет документов толщиной с «Войну и мир». Приложила фото совместной работы, скриншоты переписки. Инспектор сдался на 47-й странице."
+                                    };
+                                }
+                                return {
+                                    dMoney: 0, dTeam: 0, dRisk: 3,
+                                    flag: "Сомнительные операции с ИП",
+                                    react: "Отправила ответ, получила «принято». Тишина. Это или победа, или они просто копят материал. Время покажет."
+                                };
+                            }
+                        },
+                        {
+                            txt: "💜 Нанять налогового юриста для переговоров",
+                            hint: "Креативно: дорого, но профессионально",
+                            isCreative: true,
+                            resolve: () => {
+                                if (chance(0.75)) {
+                                    return {
+                                        dMoney: -4, dTeam: 0, dRisk: -2,
+                                        react: "Юрист взял 400 тысяч и пошёл «пить чай» с инспектором. Вернулся с улыбкой: дело закрыто, санкции минимальные. Иногда связи важнее документов."
+                                    };
+                                }
+                                return {
+                                    dMoney: -4, dTeam: 0, dRisk: 1,
+                                    react: "Юрист бился как лев, но инспектор попался принципиальный — из молодых, с горящими глазами. Потратились, результат так себе."
+                                };
+                            }
+                        }
+                    ]
+                });
+            } 
+            
+            /* =========================================
+               СЦЕНАРИИ ДЛЯ ПРОДУКТА (PRODUCT)
+               ========================================= */
+            else {
+                // 1. Проблема НДС (Product)
+                list.push({
+                    id: 'vat_product',
+                    year: '2026, Январь',
+                    msg: `Поздравляю с Новым годом — мы слетели с упрощёнки. Выручка перевалила за лимит, теперь мы плательщики НДС. <b>${client}</b> ждёт новые документы. Ставка 20% нас похоронит, но есть IT-льгота — 5% без вычетов.`,
+                    innocent: INNOCENT_PERSONALITIES.pedantic(
+                        "📚 Для аккредитованных IT-компаний предусмотрена пониженная ставка НДС 5% согласно пп.17.1 п.2 ст.164 НК РФ. При этом входящий НДС к вычету не принимается — п.2 ст.170 НК РФ. Выбор ставки фиксируется на календарный год."
+                    ),
+                    innocentMood: "pedantic",
+                    choices: [
+                        {
+                            txt: "💚 Берём 5% — это законная льгота",
+                            hint: "Стабильно и безопасно",
+                            resolve: () => {
+                                if (chance(0.25)) {
+                                    return {
+                                        dMoney: 15, dTeam: 0, dRisk: -1,
+                                        twist: "Конкуренты без льготы подняли цены — клиенты пришли к нам!",
+                                        react: "Перешли на льготные 5%. А конкуренты на общей системе задрали прайс — и их клиенты начали звонить нам. Приятный бонус к законопослушности."
+                                    };
+                                }
+                                return {
+                                    dMoney: 12, dTeam: 0, dRisk: 0,
+                                    react: "Подали уведомление о льготной ставке. Клиентам объяснила: «Мы IT, нам положено». Поворчали неделю, смирились."
+                                };
+                            }
+                        },
+                        {
+                            txt: "🔴 Дробление — откроем вторую фирму",
+                            hint: "Выгодно, но очень рискованно",
+                            resolve: () => ({
+                                dMoney: 25, dTeam: 0, dRisk: 6,
+                                flag: "Искусственное дробление бизнеса",
+                                flagRef: "split",
+                                react: "Зарегистрировали ООО «Рога и копыта диджитал» на тётю из Саратова. Часть контрактов — туда. Договоры оформила красиво, адреса разные. Держу кулачки."
+                            })
+                        },
+                        {
+                            txt: "💜 Реструктуризация: выделить непрофильный бизнес",
+                            hint: "Креативно: долго, но если правильно — законно",
+                            isCreative: true,
+                            resolve: () => {
+                                if (chance(0.65)) {
+                                    return {
+                                        dMoney: 8, dTeam: 0, dRisk: 0,
+                                        react: "Три месяца работали с юристами. Выделили реальный саппорт в отдельное ООО — у него свои клиенты, свой офис, своя команда. Деловая цель железобетонная."
+                                    };
+                                }
+                                return {
+                                    dMoney: 5, dTeam: 0, dRisk: 2,
+                                    react: "Реструктуризацию провели, но налоговая косо смотрит на «случайное совпадение» адресов. Формально не подкопаться, но мы в их поле зрения."
+                                };
+                            }
+                        }
+                    ]
+                });
+
+                // 2. Проблема кадров (Product)
+                list.push({
+                    id: 'staff_product',
+                    year: '2026, Июнь',
+                    msg: "Совет директоров режет косты. Предлагают перевести всех разработчиков на ИП — «независимые подрядчики». При наших масштабах это как выйти на улицу с табличкой «Проверьте меня».",
+                    innocent: INNOCENT_PERSONALITIES.arguing(
+                        "Массовый перевод сотрудников в ИП — классический признак схемы ухода от налогов. Письмо ФНС № СА-4-7/15895@ от 11.08.2017 содержит 17 признаков подмены. Доказывается по пропускам, корпоративной почте, показаниям."
+                    ),
+                    innocentMood: "arguing",
+                    choices: [
+                        {
+                            txt: "💚 Отстоять штат — объясним директорам риски",
+                            hint: "Дорого, но безопасно",
+                            resolve: () => ({
+                                dMoney: -12, dTeam: 5, dRisk: -1,
+                                react: "Собрала презентацию с расчётами: штрафы + доначисления + репутация = три годовых бюджета HR. Совет директоров побледнел и согласился на штат."
+                            })
+                        },
+                        {
+                            txt: "🔴 Переводим на ИП — бизнес важнее",
+                            hint: "Экономия сейчас, проблемы потом",
+                            resolve: () => ({
+                                dMoney: -3, dTeam: 5, dRisk: 5,
+                                flag: "Массовый вывод в ИП",
+                                flagRef: "mass_ip",
+                                react: "Перевела 15 человек на ИП за две недели. Удалила общие чаты, переименовала «офис» в «коворкинг». Инструкция для всех: «Вы — независимые эксперты»."
+                            })
+                        },
+                        {
+                            txt: "💜 Аутстаффинг через аккредитованную компанию",
+                            hint: "Креативно: легальный способ оптимизации",
+                            isCreative: true,
+                            resolve: () => {
+                                if (chance(0.7)) {
+                                    return {
+                                        dMoney: -7, dTeam: 5, dRisk: 0,
+                                        react: "Нашла аутстаффера с лицензией и репутацией. Люди формально у них, работают у нас, все взносы платит подрядчик. Дороже чем ИП, но ночью сплю нормально."
+                                    };
+                                }
+                                return {
+                                    dMoney: -7, dTeam: 5, dRisk: 2,
+                                    react: "Аутстаффер оказался не подарок — задерживает выплаты, люди нервничают. Пришлось срочно менять подрядчика посреди квартала. Нервы потрепали знатно."
+                                };
+                            }
+                        }
+                    ]
+                });
+
+                // 3. Аудит (Product) — с отложенными последствиями
+                list.push({
+                    id: 'audit_product',
+                    year: '2026, Декабрь',
+                    msg: () => {
+                        const hasSplit = state.flags.some(f => f.ref === 'split');
+                        const hasMassIP = state.flags.some(f => f.ref === 'mass_ip');
+                        
+                        if (hasSplit) {
+                            return "ФНС прислала уведомление о предпроверочном анализе. Тема: «признаки искусственного дробления бизнеса». Интересуются связями между нашими юрлицами. IP-адреса, общие контрагенты, совпадение сотрудников. Похоже, нас раскусили.";
+                        } else if (hasMassIP) {
+                            return "Один из бывших «ИП» судится с предыдущим работодателем и на суде упомянул нашу схему как «отраслевой стандарт». Судья заинтересовался и передал информацию в трудовую инспекцию. Они уже пишут запрос.";
+                        } else {
+                            return "АСК НДС-2 выдала «красный» сигнал. Наш поставщик серверов оказался однодневкой — нулевая отчётность, массовый директор, адрес регистрации — жилой дом. Требуют снять вычеты или доказать реальность сделки.";
+                        }
+                    },
+                    innocent: () => {
+                        const hasSplit = state.flags.some(f => f.ref === 'split');
+                        if (hasSplit) {
+                            return INNOCENT_PERSONALITIES.uncertain(
+                                "Критерии дробления перечислены в письме ФНС № БВ-4-7/3060@. Но там же есть признаки законной оптимизации. Всё зависит от того, сможем ли мы доказать деловую цель..."
+                            );
+                        }
+                        return INNOCENT_PERSONALITIES.pedantic(
+                            "📚 Статья 54.1 НК РФ: если контрагент не заплатил свой НДС, налоговая приходит к покупателю. Спасает только доказательство «должной осмотрительности» — проверяли ли мы поставщика до сделки."
+                        );
+                    },
+                    innocentMood: "uncertain",
+                    choices: [
+                        {
+                            txt: "💚 Снять вычеты / признать нарушение и доплатить",
+                            hint: "Дорого, но закрывает вопрос",
+                            resolve: () => {
+                                const hasSplit = state.flags.some(f => f.ref === 'split');
+                                const penalty = hasSplit ? -15 : -10;
+                                return {
+                                    dMoney: penalty, dTeam: 0, dRisk: -3,
+                                    react: hasSplit
+                                        ? "Признали схему, заплатили за оба юрлица плюс штрафы. Тётя из Саратова в шоке от суммы. Но уголовки избежали — а это главное."
+                                        : "Убрала спорные счета-фактуры, доплатила НДС с пенями. Обидно платить за чужую недобросовестность, но так работает система."
+                                };
+                            }
+                        },
+                        {
+                            txt: "🔴 Оспорить — у нас есть документы / деловая цель",
+                            hint: "Бесплатно, но может затянуться",
+                            resolve: () => {
+                                const hasSplit = state.flags.some(f => f.ref === 'split');
+                                if (hasSplit) {
+                                    return {
+                                        dMoney: 0, dTeam: 0, dRisk: 5,
+                                        flag: "Затяжной спор по дроблению",
+                                        react: "Наняли адвоката, пошли в арбитраж. Первая инстанция — проиграли. Апелляция через полгода. Это марафон, а не спринт."
+                                    };
+                                }
+                                if (chance(0.35)) {
+                                    return {
+                                        dMoney: 0, dTeam: 0, dRisk: 0,
+                                        twist: "Доказали осмотрительность — налоговая отступила!",
+                                        react: "Подняла все архивы: выписки из ЕГРЮЛ на дату сделки, фото офиса поставщика, протоколы встреч. Инспектор изучал документы три часа и признал нашу добросовестность. Победа!"
+                                    };
+                                }
+                                return {
+                                    dMoney: 0, dTeam: 0, dRisk: 4,
+                                    flag: "Спор с налоговой по НДС",
+                                    react: "Отправила возражения, налоговая молчит уже месяц. Тишина пугает больше, чем ответ. Ждём."
+                                };
+                            }
+                        },
+                        {
+                            txt: "💜 Медиация: договориться о рассрочке / мировой",
+                            hint: "Креативно: компромиссный вариант",
+                            isCreative: true,
+                            resolve: () => {
+                                if (chance(0.6)) {
+                                    return {
+                                        dMoney: -6, dTeam: 0, dRisk: -1,
+                                        react: "Договорились на рассрочку 12 месяцев и снижение штрафов за «деятельное раскаяние». Инспектор оценил, что не упираемся рогом. Компромисс — искусство возможного."
+                                    };
+                                }
+                                return {
+                                    dMoney: -8, dTeam: 0, dRisk: 1,
+                                    react: "Пытались договориться, но инспектор новенький — боится отступать от методички. Заплатили почти полную сумму, только время потратили."
+                                };
+                            }
+                        }
+                    ]
+                });
+            }
+
+            return list;
+        }
+
+        /* МИНИ-СОБЫТИЯ — с влиянием на основной сюжет */
+        const MINI_EVENTS = [
+            {
+                id: 'grey_import',
+                title: "💻 Серая техника",
+                msg: "Срочно нужны ноутбуки для команды. Есть вариант: за нал у «знакомых» — дешевле на 40%. Или ждать месяц официальную поставку.",
+                opts: [
+                    { 
+                        txt: "Берём за нал — время дороже", 
+                        resolve: (s) => {
+                            if(chance(0.5)) {
+                                s.dMoney = 3; s.dRisk = 2; 
+                                return "Ноуты на столах, команда работает. Провела как «компенсация расходов». Эквилибристика, но держится.";
+                            } else {
+                                s.dMoney = -2; s.dRisk = 3;
+                                s.flag = { text: "Снятие наличных под 115-ФЗ", ref: "cash_115" };
+                                return "Банк заблокировал счёт по 115-ФЗ при снятии нала. Неделю писала объяснительные. Разблокировали, но мы в «жёлтой зоне».";
+                            }
+                        }
+                    },
+                    { 
+                        txt: "Ждём официальную поставку", 
+                        resolve: (s) => {
+                            s.dMoney = -4; s.dRisk = -1;
+                            s.bonusFlag = "clean_procurement"; // Может помочь в аудите
+                            return "Заплатили по счёту, документы в порядке, НДС к вычету. Дорого, долго, скучно — но правильно.";
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'corp_party',
+                title: "🎉 Корпоратив",
+                msg: "Новый год близко. Можно провести как «представительские расходы» (встреча с партнёрами) или честно из прибыли.",
+                opts: [
+                    { 
+                        txt: "Оформим как «переговоры с партнёрами»", 
+                        resolve: (s) => {
+                            if(chance(0.5)) {
+                                s.dMoney = 2; s.dRisk = 2;
+                                return "В акте — «деловой ужин с обсуждением стратегии». Фото с караоке не прикладывала. Проскочило!";
+                            } else {
+                                s.dMoney = -3; s.dRisk = 3; 
+                                s.flag = { text: "Фиктивные представительские расходы", ref: "fake_repr" };
+                                return "Инспектор не поверил, что 50 литров глинтвейна — «дегустация образцов». Сняли расходы, штраф.";
+                            }
+                        }
+                    },
+                    { 
+                        txt: "Платим из прибыли — честно", 
+                        resolve: (s) => {
+                            s.dMoney = -3; s.dRisk = -1;
+                            return "Потратили свои. Команда счастлива, налоговая не при делах. " + rand(APOLLINARIA_MOODS.philosophical);
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'crypto_payment',
+                title: "₿ Криптоклиент",
+                msg: "Иностранный заказчик предлагает оплату в крипте. Курс выгодный, но как проводить — вопрос.",
+                opts: [
+                    { 
+                        txt: "Принимаем — разберёмся", 
+                        resolve: (s) => {
+                            if(chance(0.5)) {
+                                s.dMoney = 8; s.dRisk = 3;
+                                return "Приняли крипту, вывели через биржу. Курс отличный. Как отразить — творческая задача.";
+                            } else {
+                                s.dMoney = 3; s.dRisk = 4;
+                                s.flag = { text: "Непрозрачные валютные операции", ref: "crypto_unclear" };
+                                return "Курс упал пока выводили. Банк запросил источник средств. Объяснительная на 10 страниц.";
+                            }
+                        }
+                    },
+                    { 
+                        txt: "Только SWIFT — классика", 
+                        resolve: (s) => {
+                            s.dMoney = 4; s.dRisk = 0;
+                            return "Попросили обычный перевод. Клиент вздохнул, но согласился. Комиссия кусается, зато прозрачно.";
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'tax_audit_neighbor',
+                title: "🔍 Сосед под проверкой",
+                msg: "Соседняя компания попала под выездную. Они — наши контрагенты. Могут запросить встречные документы.",
+                opts: [
+                    { 
+                        txt: "Ревизия наших документов с ними", 
+                        resolve: (s) => {
+                            s.dMoney = -1; s.dRisk = -2;
+                            s.bonusFlag = "docs_ready"; // Поможет в аудите
+                            return "Подняла все договоры и акты. Нашла пару неподписанных — исправили. Готовы к любым запросам.";
+                        }
+                    },
+                    { 
+                        txt: "Не наши проблемы", 
+                        resolve: (s) => {
+                            if(chance(0.6)) {
+                                s.dMoney = 0; s.dRisk = 0;
+                                return "Запроса не пришло. Пронесло. В этот раз.";
+                            } else {
+                                s.dMoney = -2; s.dRisk = 2;
+                                return "Пришло требование. Половину актов не нашли, пришлось срочно восстанавливать.";
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'remote_team',
+                title: "🌍 Релоканты",
+                msg: "Два разработчика уехали в Грузию. Можно платить как раньше или перевести на договор с нерезидентом.",
+                opts: [
+                    { 
+                        txt: "Ничего не менять", 
+                        resolve: (s) => {
+                            s.dMoney = -2; s.dRisk = 2;
+                            return "Платим как раньше. Пока они резиденты РФ, но если задержатся — вопросы. Бомба с таймером.";
+                        }
+                    },
+                    { 
+                        txt: "Оформить как самозанятых/ИП", 
+                        resolve: (s) => {
+                            s.dMoney = 1; s.dRisk = 1;
+                            return "Перевели на договор. Они сами разбираются с налогами. Немного бумажек, но чисто.";
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'whistleblower',
+                title: "🗣️ Доносчик?",
+                msg: "Бывший сотрудник намекает, что может «поделиться информацией» с налоговой, если не получит «компенсацию» за увольнение.",
+                opts: [
+                    { 
+                        txt: "Заплатить отступные", 
+                        resolve: (s) => {
+                            s.dMoney = -5; s.dRisk = -1;
+                            return "Договорились на «компенсацию по соглашению сторон». Дорого, противно, но тихо.";
+                        }
+                    },
+                    { 
+                        txt: "Отказать — это шантаж", 
+                        resolve: (s) => {
+                            if(chance(0.4)) {
+                                s.dMoney = 0; s.dRisk = 0;
+                                return "Отказали. Он поворчал и исчез. Видимо, блефовал.";
+                            } else {
+                                s.dMoney = 0; s.dRisk = 3;
+                                s.flag = { text: "Жалоба бывшего сотрудника в ФНС", ref: "employee_complaint" };
+                                return "Он написал в налоговую. Теперь ждём проверку. " + rand(APOLLINARIA_MOODS.sarcastic);
+                            }
+                        }
+                    }
+                ]
+            }
+        ];
+
+        /* --- STATE --- */
+        let state = {
+            money: 50, team: 5, risk: 1,
+            flags: [], bonusFlags: [], eventsSeen: [],
+            scenarios: [], currIdx: 0, isEvent: false,
+            profile: 'studio'
+        };
+
+        /* --- ENGINE --- */
+        
+        function startGame(profile) {
+            const startMoney = profile === 'studio' ? 40 : 80;
+            const startTeam = profile === 'studio' ? 5 : 15;
+            state = {
+                money: startMoney, team: startTeam, risk: 1,
+                flags: [], bonusFlags: [], eventsSeen: [],
+                scenarios: generateScenarios(profile),
+                currIdx: 0, isEvent: false,
+                profile: profile
+            };
+            
+            updateUI();
+            showScreen('game');
+            renderScenario();
+        }
+
+        function renderScenario() {
+            const s = state.scenarios[state.currIdx];
+            document.getElementById('gameYear').innerText = s.year;
+            
+            // Сообщение может быть функцией (для динамического контента)
+            const message = typeof s.msg === 'function' ? s.msg() : s.msg;
+            const innocentText = typeof s.innocent === 'function' ? s.innocent() : s.innocent;
+            
+            // Разные описания Иннокентия в зависимости от настроения
+            const innocentDescs = {
+                pedantic: "Цитирует НК РФ наизусть. Зануда, но спасает от проверок.",
+                joking: "Сегодня в хорошем настроении. Даже шутит.",
+                uncertain: "Почему-то нервничает. Листает методички.",
+                arguing: "Явно хочет что-то сказать. Аж подпрыгивает."
+            };
+            
+            const html = `
+                <div class="char-block">
+                    <div class="avatar acc-avatar">👩‍💼</div>
+                    <div class="bubble acc-bubble">
+                        <div class="name acc-name">Аполлинария Викентьевна</div>
+                        <div>${message}</div>
+                    </div>
+                </div>
+
+                <div class="intern-card" onclick="toggleInnocentAdvice()">
+                    <div class="intern-avatar">🤓</div>
+                    <div class="intern-info">
+                        <div class="intern-name">Иннокентий (Стажёр)</div>
+                        <div class="intern-desc">${innocentDescs[s.innocentMood] || innocentDescs.pedantic}</div>
+                        <div class="innocent-advice" id="innocentAdvice">${innocentText}</div>
+                    </div>
+                    <div class="intern-arrow" id="arrowIcon">↓</div>
+                </div>
+
+                <div class="choices">
+                    ${s.choices.map((c, i) => `
+                        <button class="choice-btn ${c.isCreative ? 'creative' : ''}" onclick="makeChoice(${i})">
+                            ${c.txt}
+                            ${c.hint ? `<div class="choice-hint">${c.hint}</div>` : ''}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+            document.getElementById('gameContent').innerHTML = html;
+        }
+
+        function toggleInnocentAdvice() {
+            const el = document.getElementById('innocentAdvice');
+            const arrow = document.getElementById('arrowIcon');
+            if (el.classList.contains('visible')) {
+                el.classList.remove('visible'); arrow.innerText = '↓'; arrow.style.color = 'var(--blue-innocent)';
+            } else {
+                el.classList.add('visible'); arrow.innerText = '×'; arrow.style.color = 'var(--red-flag)';
+            }
+        }
+
+        function makeChoice(idx) {
+            const s = state.scenarios[state.currIdx];
+            const choice = s.choices[idx];
+            
+            // Вызываем resolve для получения результата
+            const result = choice.resolve();
+            
+            applyStats(result.dMoney, result.dTeam || 0, result.dRisk);
+            if(result.flag) {
+                state.flags.push({ text: result.flag, ref: result.flagRef || null });
+            }
+
+            // Формируем HTML с возможным твистом
+            let twistHTML = '';
+            if (result.twist) {
+                twistHTML = `
+                    <div class="twist-box surprise-box">
+                        <div class="twist-label">⚡ Неожиданный поворот</div>
+                        <div>${result.twist}</div>
+                    </div>
+                `;
+            }
+
+            const html = `
+                <div class="char-block">
+                    <div class="avatar acc-avatar">👩‍💼</div>
+                    <div class="bubble acc-bubble">
+                        <div class="name acc-name">Аполлинария Викентьевна</div>
+                        <div>${result.react}</div>
+                    </div>
+                </div>
+                ${twistHTML}
+                ${getStatChangeHTML(result.dMoney, result.dTeam || 0, result.dRisk)}
+                <button class="next-btn" onclick="tryEvent()">Что дальше? →</button>
+            `;
+            document.getElementById('gameContent').innerHTML = html;
+        }
+
+        function renderEvent(ev) {
+            state.isEvent = true;
+            state.eventsSeen.push(ev.id);
+            
+            const html = `
+                <div class="event-card">
+                    <div class="event-title">⚡ ${ev.title}</div>
+                    <div style="margin-bottom:15px; color:#555">${ev.msg}</div>
+                    <div class="choices">
+                        ${ev.opts.map((opt, i) => `
+                            <button class="choice-btn" style="border-color:var(--gold)" onclick="resolveEvent('${ev.id}', ${i})">
+                                ${opt.txt}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            document.getElementById('gameContent').innerHTML = html;
+        }
+
+        function resolveEvent(eid, oid) {
+            const ev = MINI_EVENTS.find(e => e.id === eid);
+            const opt = ev.opts[oid];
+            
+            let tempState = { dMoney: 0, dTeam: 0, dRisk: 0, flag: null, bonusFlag: null };
+            const resText = opt.resolve(tempState);
+            
+            applyStats(tempState.dMoney, tempState.dTeam, tempState.dRisk);
+            if(tempState.flag) {
+                if (typeof tempState.flag === 'object') {
+                    state.flags.push(tempState.flag);
+                } else {
+                    state.flags.push({ text: tempState.flag, ref: null });
+                }
+            }
+            if(tempState.bonusFlag) state.bonusFlags.push(tempState.bonusFlag);
+
+            const html = `
+                <div class="event-card">
+                    <div class="event-title">⚡ ${ev.title}</div>
+                    <div class="impact-box"><div class="impact-text">${resText}</div></div>
+                    ${getStatChangeHTML(tempState.dMoney, tempState.dTeam, tempState.dRisk)}
+                    <button class="next-btn" onclick="tryEvent()">Продолжить</button>
+                </div>
+            `;
+            document.getElementById('gameContent').innerHTML = html;
+        }
+
+        function applyStats(dMoney, dTeam, dRisk) {
+            state.money = Math.max(0, Math.min(150, state.money + dMoney));
+            state.team = Math.max(0, state.team + dTeam);
+            state.risk = Math.max(0, Math.min(10, state.risk + dRisk));
+            updateUI(dMoney, dRisk);
+        }
+
+        function getStatChangeHTML(dm, dt, dr) {
+            let s = '<div style="display:flex; justify-content:center; gap:15px; margin-bottom:15px; flex-wrap:wrap;">';
+            if(dm !== 0) s += `<span style="color:${dm>0?'#27ae60':'#e74c3c'}">💰 ${dm>0?'+':''}${dm} млн</span>`;
+            if(dt !== 0) s += `<span style="color:#0984e3">👥 ${dt>0?'+':''}${dt} чел</span>`;
+            if(dr !== 0) s += `<span style="color:${dr<0?'#27ae60':'#e74c3c'}">⚠️ Риск ${dr>0?'+':''}${dr}</span>`;
+            s += '</div>';
+            return s;
+        }
+
+        function updateUI(dMoney = 0, dRisk = 0) {
+            const moneyPercent = Math.min((state.money / 150) * 100, 100);
+            document.getElementById('valMoney').innerText = Math.round(state.money) + ' млн ₽';
+            document.getElementById('barMoney').style.width = moneyPercent + '%';
+            if(dMoney > 0) triggerAnim('barMoney', 'pulse-cash');
+
+            const teamPercent = Math.min((state.team / 40) * 100, 100);
+            document.getElementById('valTeam').innerText = state.team + ' чел';
+            document.getElementById('barTeam').style.width = teamPercent + '%';
+            
+            const r = state.risk;
+            let rColor = 'var(--green-safe)'; let rText = 'В норме';
+            if(r >= 4) { rColor = 'var(--orange-risk)'; rText = 'Внимание'; }
+            if(r >= 7) { rColor = 'var(--red-flag)'; rText = 'Критично'; }
+            
+            const rBar = document.getElementById('barRisk');
+            rBar.style.width = (r * 10) + '%';
+            rBar.style.background = rColor;
+            
+            document.getElementById('valRisk').innerText = rText;
+            document.getElementById('valRisk').style.color = rColor;
+
+            if(dRisk > 0) triggerAnim('riskRow', 'shake-hard');
+        }
+
+        function triggerAnim(id, animClass) {
+            const el = document.getElementById(id);
+            el.classList.remove(animClass);
+            void el.offsetWidth;
+            el.classList.add(animClass);
+        }
+
+        function tryEvent() {
+            if (!state.isEvent && chance(0.65) && state.currIdx < 2) {
+                const avail = MINI_EVENTS.filter(e => !state.eventsSeen.includes(e.id));
+                if (avail.length > 0) {
+                    renderEvent(rand(avail));
+                    return;
+                }
+            }
+            state.isEvent = false;
+            state.currIdx++;
+            if (state.currIdx >= state.scenarios.length) finishGame();
+            else renderScenario();
+        }
+
+        function finishGame() {
+            showScreen('final');
+            
+            // Разнообразные концовки
+            const endings = getEnding();
+            
+            document.getElementById('finalTitle').innerText = endings.title;
+            document.getElementById('finalStats').innerHTML = `
+                <div class="stat-row"><span>Кэш на счетах</span> <b>${Math.round(state.money)} млн ₽</b></div>
+                <div class="stat-row"><span>Команда</span> <b>${state.team} чел</b></div>
+                <div class="stat-row" style="border:none"><span>Уровень риска</span> <b style="color:${state.risk>=5?'var(--red-flag)':state.risk>=3?'var(--orange-risk)':'var(--green-safe)'}">${state.risk}/10</b></div>
+            `;
+            
+            document.getElementById('finalText').innerText = endings.text;
+            
+            if(state.flags.length) {
+                document.getElementById('riskFlags').style.display = 'block';
+                document.getElementById('riskFlags').innerHTML = `<b>🚩 Красные флаги для налоговой:</b><br>` + state.flags.map(f => `• ${typeof f === 'object' ? f.text : f}`).join('<br>');
+            } else {
+                document.getElementById('riskFlags').style.display = 'none';
+            }
+        }
+
+        function getEnding() {
+            const r = state.risk;
+            const m = state.money;
+            const flagCount = state.flags.length;
+            
+            // Несколько вариантов для каждого типа концовки
+            if (r >= 8) {
+                const badEndings = [
+                    { title: "ВЫЕЗДНАЯ ПРОВЕРКА", text: "Накопили слишком много красных флагов. В офис пришли серьёзные люди с папками. Я делаю вид, что работаю тут первый день." },
+                    { title: "ЗВОНОК ИЗ ФНС", text: "«Добрый день, это из налоговой. Нам нужно кое-что обсудить...» Загранпаспорт я обновила заранее. На всякий случай." },
+                    { title: "АКТЫ НА ПОДПИСЬ", text: "Инспектор принёс акты на доначисления. Сумма — как годовой оборот. Корвалол закончился на третьей странице." }
+                ];
+                return rand(badEndings);
+            }
+            
+            if (m < 10) {
+                const brokeEndings = [
+                    { title: "КАССОВЫЙ РАЗРЫВ", text: "Играли по правилам — и проиграли. Денег нет, но совесть чиста. Может, откроем пекарню?" },
+                    { title: "ТЕХНИЧЕСКИЙ ДЕФОЛТ", text: "Зарплату платить нечем. Команда понимающе кивает и обновляет резюме. Я тоже." },
+                    { title: "ЗАКРЫВАЕМСЯ", text: "Последний акт сверки подписан. Расчётный счёт пуст. Зато ни одной претензии от налоговой. Пиррова победа." }
+                ];
+                return rand(brokeEndings);
+            }
+            
+            if (r <= 2 && m > 80) {
+                const perfectEndings = [
+                    { title: "ОБРАЗЦОВЫЙ НАЛОГОПЛАТЕЛЬЩИК", text: "Денег много, рисков нет. Иннокентий плачет от счастья. Я отправила резюме в ФНС — там оценят мой талант." },
+                    { title: "ИДЕАЛЬНЫЙ ГОД", text: "Всё по закону, все довольны, аудит прошли на «отлично». Это вообще законно — так хорошо работать?" },
+                    { title: "БИЗНЕС-ЭЛИТА", text: "Нас поставили в пример на конференции ФНС. Инспектор жмёт руку, фотографы снимают. Сюрреализм." }
+                ];
+                return rand(perfectEndings);
+            }
+            
+            if (r >= 5 && m > 60) {
+                const edgyEndings = [
+                    { title: "ТАНЦЫ НА ЛЕЗВИИ", text: "Денег заработали, рисков насобирали. Пока пронесло, но загранпаспорт обновила. На всякий случай." },
+                    { title: "РУССКАЯ РУЛЕТКА", text: "Год прошёл, проверок нет. Но каждый звонок с незнакомого номера — мини-инфаркт." },
+                    { title: "НЕРВЫ КАК КАНАТЫ", text: "Заработали хорошо, нервы потрепали сильно. Записалась к психологу. За счёт компании, естественно." }
+                ];
+                return rand(edgyEndings);
+            }
+            
+            if (r <= 3 && m >= 30 && m <= 60) {
+                const stableEndings = [
+                    { title: "СТАБИЛЬНОСТЬ", text: "Не разбогатели, но и не разорились. Всё по закону. Скучно? Может быть. Зато сплю спокойно." },
+                    { title: "КРЕПКИЙ СЕРЕДНЯК", text: "Год закончился ровно. Ни взлётов, ни падений. Для бухгалтера — это комплимент." },
+                    { title: "ТИХАЯ ГАВАНЬ", text: "Работаем, платим налоги, живём. Никакого адреналина, зато никаких проверок." }
+                ];
+                return rand(stableEndings);
+            }
+            
+            // Дефолтные концовки
+            const defaultEndings = [
+                { title: "2026 ПЕРЕЖИТ", text: "Год закончен. Корвалол допит, декларации сданы. Увидимся в следующем квартале — если переживём." },
+                { title: "ГОД ПОЗАДИ", text: "Ещё один год в книгах. Сколько седых волос он мне стоил — не считала. Главное — на свободе." },
+                { title: "ФИНИШ", text: "31 декабря. Отчёты сданы, риски под контролем. Можно выдохнуть. До января." }
+            ];
+            return rand(defaultEndings);
+        }
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+        
+        function restartGame() { showScreen('intro'); }
+
+    </script>
+</body>
+</html>
